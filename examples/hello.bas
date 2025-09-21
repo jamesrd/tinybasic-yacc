@@ -1,2 +1,2 @@
-10 let m = "Hello World!"
-20 print m
+10 let m = 5
+20 print "Hello world!"

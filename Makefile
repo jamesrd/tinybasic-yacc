@@ -9,7 +9,7 @@ YFLAGS=-d -b y
 # compiler: compiler.c lex.yy.c tinybasic.c
 # graph: graph.c lex.yy.c tinybasic.c
 
-demo: lex.yy.c tinybasic.c
+tinybasic: lex.yy.c tinybasic.c
 
 lex.yy.c: tinybasic.l
 	$(LEX) $^
