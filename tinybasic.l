@@ -5,6 +5,7 @@
 #include "tinybasic.h"
 #include "y.tab.h"
 void yyerror(char *);
+void yywarn(const char *, ...);
 %}
 
 %%
@@ -12,14 +13,14 @@ void yyerror(char *);
     /* variables */
 [a-z]       {
                 yylval.sIndex = *yytext - 'a';
-		printf("found var %c\n", *yytext);
+		yywarn("found var %c", *yytext);
                 return VAR;
             }
 
     /* numbers */
 [0-9]+      {
                 yylval.iValue = atoi(yytext);
-		printf("found number %d\n", yylval.iValue);
+		yywarn("found number %d", yylval.iValue);
                 return NUMBER;
             }
     /* strings */
@@ -29,24 +30,23 @@ void yyerror(char *);
             yyerror("improperly terminated string");
         else
             yylval.sValue[yyleng-2] = 0;
-        printf("found '%s'\n", yylval.sValue);
+        yywarn("found '%s'", yylval.sValue);
 	return STRING;
     }
 
-"print"	    { printf("lex print\n"); return PRINT; }
-"let"	    { printf("lex let\n"); return LET; }
+"print"	    return PRINT;
+"let"	    return LET;
 "goto"	    return GOTO;
 
     /* operators */
-[-+()=/*] { printf("found op %c\n", *yytext); return *yytext; }
-[\n] { printf("found newline\n"); return *yytext; }
+[-+()=/*] { yywarn("found op %c", *yytext); return *yytext; }
+[\n] { yywarn("found newline"); return *yytext; }
 
     /* skip whitespace */
 [ \t]        ;
 
     /* anything else is an error */
 .               {
-		    printf("invalid %c\n", *yytext);
 		    yyerror("invalid character");
 		}
 

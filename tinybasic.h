@@ -1,4 +1,4 @@
-typedef enum { typeCon, typeId, typeOpr } nodeEnum;
+typedef enum { typeCon, typeId, typeOpr, typeStr } nodeEnum;
 
 /* constants */
 typedef struct {
@@ -9,6 +9,11 @@ typedef struct {
 typedef struct {
   int i; /* subscript to sym array */
 } idNodeType;
+
+/* strings */
+typedef struct {
+  char *value;
+} strNodeType;
 
 /* operators */
 typedef struct {
@@ -24,6 +29,7 @@ typedef struct nodeTypeTag {
     conNodeType con; /* constants */
     idNodeType id;   /* identifiers */
     oprNodeType opr; /* operators */
+    strNodeType str; /* strings */
   };
 } nodeType;
 

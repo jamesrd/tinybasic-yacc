@@ -9,7 +9,7 @@ YFLAGS=-d -b y
 # compiler: compiler.c lex.yy.c tinybasic.c
 # graph: graph.c lex.yy.c tinybasic.c
 
-tinybasic: lex.yy.c tinybasic.c
+tbc: tbc.c lex.yy.c tinybasic.c
 
 lex.yy.c: tinybasic.l
 	$(LEX) $^
@@ -17,4 +17,4 @@ lex.yy.c: tinybasic.l
 tinybasic.c: tinybasic.y
 
 clean:
-	-rm {tinybasic,y}.tab.[ch] lex.yy.c tinybasic.c *.o tinybasic
+	-rm {tinybasic,y}.tab.[ch] lex.yy.c tinybasic.c *.o tinybasic tbc
