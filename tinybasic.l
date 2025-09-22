@@ -40,6 +40,7 @@ void yywarn(const char *, ...);
 
     /* operators */
 [-+()=/*] { yywarn("found op %c", *yytext); return *yytext; }
+
 [\n] { yywarn("found newline"); return *yytext; }
 
     /* skip whitespace */

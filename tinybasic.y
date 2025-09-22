@@ -4,12 +4,19 @@
 #include <stdarg.h>
 #include "tinybasic.h"
 
-    nodeType *opr(int oper, int nops, ...);
-    nodeType *t_opr(char *t);
-    void yyerror(char *);
-    void yywarn(const char *, ...);
-    int yylex(void);
-    int sym[26];
+nodeType *opr(int oper, int nops, ...);
+nodeType *id(int i);
+nodeType *con(int value);
+nodeType *str(char *value);
+void freeNode(nodeType *p);
+int ex(nodeType *p);
+void done();
+nodeType *t_opr(char *t);
+void yyerror(char *);
+void yywarn(const char *, ...);
+int yylex(void);
+int sym[26];
+int showWarnings;
 %}
 
 %union {
@@ -19,38 +26,38 @@
     nodeType *nPtr;             /* node pointer */
 };
 
-%token NUMBER VAR STRING RELOP
-%token PRINT IF THEN GOTO INPUT LET GOSUB RETURN CLEAR LIST RUN END
+%token <iValue> NUMBER 
+%token <sIndex> VAR 
+%token <sValue> STRING
+%token PRINT IF THEN GOTO INPUT LET GOSUB RETURN CLEAR LIST RUN END RELOP
 %left '+' '-'
 %left '*' '/'
 
-%type <nPtr> factor term expression expr_list var_list line statement
+%type <nPtr> factor term expression 
+%type <nPtr> expr_list var_list line 
+%type <nPtr> statement
 
 %%
 
 program:
-       line_list { exit(0); }
+       line_list { done(); }
        ;
 
 line_list:
-    line { t_opr("line-list line"); }
-    | line_list line { t_opr("line-list lines"); }
+    line_list line { ex($2); freeNode($2); }
+    | /* null */
     ;
 
 line:
-    NUMBER statement '\n' { t_opr("line"); }
-    ;
-
-immediate:
-    statement '\n'	    { ex($1); freeNode($1); } 
+    NUMBER statement '\n' { $$ = opr('l', 2, con($1), $2); }
     ;
 
 statement:
-	 PRINT expr_list  { $$ = t_opr("print"); }
-	 | IF expression RELOP expression THEN statement { $$ = t_opr("if"); }
-	 | GOTO expression { $$ = t_opr("goto"); }
-	 | INPUT var_list { $$ = t_opr("input"); }
-	 | LET VAR '=' expression { $$ = t_opr("let"); }
+	 PRINT expr_list  { $$ = opr(PRINT, 1, $2); }
+	 | IF expression RELOP expression THEN statement { $$ = opr(IF, 3, $2, $4, $6); }
+	 | GOTO expression { $$ = opr(GOTO, 1, $2); }
+	 | INPUT var_list { $$ = opr(INPUT, 1, $2); }
+	 | LET VAR '=' expression { $$ = opr(LET, 2, id($2), $4); }
 	 | GOSUB expression { $$ = t_opr("gosub"); }
 	 | RETURN { $$ = t_opr("return"); }
 	 | CLEAR { $$ = t_opr("clear"); }
@@ -60,33 +67,33 @@ statement:
 	 ;
 
 expr_list:
-	 STRING			{ $$ = t_opr("string"); }
-	 | expression		{ $$ = t_opr("expression"); }
-	 | expr_list STRING     { $$ = t_opr("ex list string"); } // TODO
-	 | expr_list expression { $$ = t_opr("ex list expression"); } // TODO
+	 STRING			{ $$ = str($1); }
+	 | expression		{ $$ = $1; }
+	 | expr_list STRING     { $$ = opr('f', 2, $1, str($2)); } // TODO
+	 | expr_list expression { $$ = opr('f', 2, $1, $2); } // TODO
 	 ;
 
 var_list:
-       VAR		{ $$ = t_opr("var"); } // TODO
-       | var_list VAR	{ $$ = t_opr("var list var"); } // TODO 
+       VAR		{ $$ = id($1); }
+       | var_list VAR	{ $$ = opr('v', 2, $1, id($2)); } // TODO 
        ;
 
 
 expression:
 	  term			    { $$ = $1; }
-	  | term '+' term	    { $$ = t_opr("add"); }
-	  | term '-' term	    { $$ = t_opr("subtract"); }
+	  | term '+' term	    { $$ = opr('+', 2, $1, $3); }
+	  | term '-' term	    { $$ = opr('-', 2, $1, $3); }
 	  ;
 
 term:
     factor			{ $$ = $1; }
-    | factor '*' factor		{ $$ = t_opr("mult"); }
-    | factor '/' factor		{ $$ = t_opr("divide"); }
+    | factor '*' factor		{ $$ = opr('*', 2, $1, $3); }
+    | factor '/' factor		{ $$ = opr('/', 2, $1, $3); }
     ;
 
 factor:
-      VAR			{ $$ = t_opr("var"); }
-      | NUMBER			{ $$ = t_opr("number"); }
+      VAR			{ $$ = id($1); }
+      | NUMBER			{ $$ = con($1); }
       | '(' expression ')'	{ $$ = $2; }
       ;
 
@@ -104,6 +111,18 @@ nodeType *con(int value) {
     p->con.value = value;
 
     return p;
+}
+
+nodeType *str(char *value) {
+    nodeType *p;
+
+    if ((p = malloc(sizeof(nodeType))) == NULL)
+    yyerror("out of memory");
+    p->type = typeStr;
+    p->str.value = value;
+
+    return p;
+
 }
 
 nodeType *id(int i) {
@@ -156,6 +175,8 @@ nodeType *t_opr(char *t) {
 }
 
 void yywarn(const char *s, ...) {
+    if(!showWarnings) return;
+
     va_list values;
     char buffer[256];
     va_start(values, s);
@@ -166,9 +187,4 @@ void yywarn(const char *s, ...) {
 
 void yyerror(char *s) {
     fprintf(stderr, "%s\n", s);
-}
-
-int main(void) {
-    yyparse();
-    return 0;
 }
