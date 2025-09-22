@@ -5,9 +5,12 @@
 
 extern int yyparse(void);
 
+int usedSym[26];
+
 FILE *outf;
 
 int ex(nodeType *p) {
+  int symId;
   if (!p) {
     fprintf(stderr, "ex(nodeType *p): Null pointer");
     return 0;
@@ -29,10 +32,25 @@ int ex(nodeType *p) {
       ex(p->opr.op[1]);
       break;
     case LET:
-      fprintf(outf, "\tint ");
+      symId = p->opr.op[0]->id.i;
+      fprintf(outf, "\t");
+      if (usedSym[symId] == 0) {
+        fprintf(outf, "int ");
+        usedSym[symId] = 1;
+      }
       ex(p->opr.op[0]);
       fprintf(outf, " = ");
       ex(p->opr.op[1]);
+      fprintf(outf, ";\n");
+      break;
+    case '+':
+      ex(p->opr.op[0]);
+      fprintf(outf, " + ");
+      ex(p->opr.op[1]);
+      break;
+    case GOTO:
+      fprintf(outf, "\tgoto _");
+      ex(p->opr.op[0]);
       fprintf(outf, ";\n");
       break;
     case PRINT:
@@ -62,6 +80,9 @@ int ex(nodeType *p) {
 }
 
 int startParsing() {
+  for (int i = 0; i < 26; i++) {
+    usedSym[i] = 0;
+  }
   fprintf(outf, "#include<stdio.h>\nint main() {\n");
   return yyparse();
 }
