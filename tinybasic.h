@@ -33,5 +33,15 @@ typedef struct nodeTypeTag {
   };
 } nodeType;
 
+typedef struct {
+  int num;
+  nodeType *node;
+} line;
+
+typedef struct lineList {
+  line *line;
+  struct lineList *next;
+} lineList;
+
 extern int sym[26];
 extern int showWarnings;

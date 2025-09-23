@@ -9,7 +9,8 @@ nodeType *id(int i);
 nodeType *con(int value);
 nodeType *str(char *value);
 void freeNode(nodeType *p);
-int ex(nodeType *p);
+int addLine(nodeType *p);
+int addVariable(int v);
 void done();
 nodeType *t_opr(char *t);
 void yyerror(char *);
@@ -44,7 +45,7 @@ program:
        ;
 
 line_list:
-    line_list line { ex($2); freeNode($2); }
+    line_list line { addLine($2); }
     | /* null */
     ;
 
@@ -57,7 +58,7 @@ statement:
 	 | IF expression RELOP expression THEN statement { $$ = opr(IF, 3, $2, $4, $6); }
 	 | GOTO expression { $$ = opr(GOTO, 1, $2); }
 	 | INPUT var_list { $$ = opr(INPUT, 1, $2); }
-	 | LET VAR '=' expression { $$ = opr(LET, 2, id($2), $4); }
+	 | LET VAR { addVariable($2); } '=' expression { $$ = opr(LET, 2, id($2), $5); }
 	 | GOSUB expression { $$ = t_opr("gosub"); }
 	 | RETURN { $$ = t_opr("return"); }
 	 | CLEAR { $$ = t_opr("clear"); }
