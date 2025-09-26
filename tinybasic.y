@@ -30,13 +30,14 @@ int showWarnings;
 %token <iValue> NUMBER 
 %token <sIndex> VAR 
 %token <sValue> STRING
-%token PRINT IF THEN GOTO INPUT LET GOSUB RETURN CLEAR LIST RUN END RELOP
+%token PRINT IF THEN GOTO INPUT LET GOSUB RETURN CLEAR LIST RUN END GE LE NEQ EQ
 %left '+' '-'
 %left '*' '/'
+%left '<' '>'
 
 %type <nPtr> factor term expression 
 %type <nPtr> expr_list var_list line 
-%type <nPtr> statement
+%type <nPtr> statement relop relexpr
 
 %%
 
@@ -55,16 +56,20 @@ line:
 
 statement:
 	 PRINT expr_list  { $$ = opr(PRINT, 1, $2); }
-	 | IF expression RELOP expression THEN statement { $$ = opr(IF, 3, $2, $4, $6); }
+	 | IF relexpr THEN statement { $$ = opr(IF, 2, $2, $4); }
 	 | GOTO expression { $$ = opr(GOTO, 1, $2); }
 	 | INPUT var_list { $$ = opr(INPUT, 1, $2); }
 	 | LET VAR { addVariable($2); } '=' expression { $$ = opr(LET, 2, id($2), $5); }
+    /* skipping gosub for now
 	 | GOSUB expression { $$ = t_opr("gosub"); }
 	 | RETURN { $$ = t_opr("return"); }
+	 */
+    /* interpreter commands, focusing on compiler for now
 	 | CLEAR { $$ = t_opr("clear"); }
 	 | LIST { $$ = t_opr("list"); }
 	 | RUN { $$ = t_opr("run"); }
-	 | END { $$ = t_opr("end"); }
+	 */
+	 | END { $$ = opr(END, 0); }
 	 ;
 
 expr_list:
@@ -78,6 +83,19 @@ var_list:
        VAR		{ $$ = id($1); }
        | var_list VAR	{ $$ = opr('v', 2, $1, id($2)); } // TODO 
        ;
+
+relexpr:
+       expression relop expression { $$ = opr('c', 3, $1, $2, $3); }
+       ;
+
+relop:
+     LE		{ $$ = opr(LE, 0); }
+     | GE	{ $$ = opr(GE, 0); }
+     | NEQ	{ $$ = opr(NEQ, 0); }
+     | EQ	{ $$ = opr(EQ, 0); }
+     | '<'	{ $$ = opr('<', 0); }
+     | '>'	{ $$ = opr('>', 0); }
+     ;
 
 
 expression:

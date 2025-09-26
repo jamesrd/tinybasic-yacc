@@ -35,11 +35,22 @@ void yywarn(const char *, ...);
     }
 
 "print"	    return PRINT;
-"let"	    return LET;
+"if"	    return IF;
+"then"	    return THEN;
 "goto"	    return GOTO;
+"input"	    return INPUT;
+"let"	    return LET;
+"end"	    return END;
+"<="	    return LE;
+">="	    return GE;
+"<>"	    return NEQ;
+"=="	    return EQ;
 
     /* operators */
-[-+()=/*] { yywarn("found op %c", *yytext); return *yytext; }
+[-+()=/*<>] { yywarn("found op %c", *yytext); return *yytext; }
+
+    /* comparison operators */
+
 
 [\n] { yywarn("found newline"); return *yytext; }
 

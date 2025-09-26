@@ -48,8 +48,11 @@ int ex(nodeType *p) {
       fprintf(outf, ";\n");
       break;
     case '+':
+    case '-':
+    case '*':
+    case '/':
       ex(p->opr.op[0]);
-      fprintf(outf, " + ");
+      fprintf(outf, " %c ", p->opr.oper);
       ex(p->opr.op[1]);
       break;
     case GOTO:
@@ -73,6 +76,37 @@ int ex(nodeType *p) {
         fprintf(outf, "\\n\"");
       }
       fprintf(outf, ");\n");
+      break;
+    case END:
+      fprintf(outf, "\texit(0);\n");
+      break;
+    case IF:
+      fprintf(outf, "\tif(");
+      ex(p->opr.op[0]);
+      fprintf(outf, ") {\n\t");
+      ex(p->opr.op[1]);
+      fprintf(outf, "\t}\n");
+      break;
+    case 'c':
+      ex(p->opr.op[0]);
+      ex(p->opr.op[1]);
+      ex(p->opr.op[2]);
+      break;
+    case '>':
+    case '<':
+      fprintf(outf, " %c ", p->opr.oper);
+      break;
+    case GE:
+      fprintf(outf, " >= ");
+      break;
+    case LE:
+      fprintf(outf, " <= ");
+      break;
+    case EQ:
+      fprintf(outf, " == ");
+      break;
+    case NEQ:
+      fprintf(outf, " != ");
       break;
     default:
       fprintf(outf, "unimplemented operator %d\n", p->opr.oper);
@@ -124,7 +158,7 @@ int startParsing() {
 
 void done() {
   line *allLines[lineCount];
-  fprintf(outf, "#include<stdio.h>\nint main() {\n");
+  fprintf(outf, "#include<stdio.h>\n#include<stdlib.h>\nint main() {\n");
   for (int i = 0; i < 26; i++) {
     if (usedSym[i] != 0) {
       fprintf(outf, "\tint %c;\n", i + 'a');
