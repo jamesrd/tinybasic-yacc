@@ -59,7 +59,7 @@ statement:
 	 | IF relexpr THEN statement { $$ = opr(IF, 2, $2, $4); }
 	 | GOTO expression { $$ = opr(GOTO, 1, $2); }
 	 | INPUT var_list { $$ = opr(INPUT, 1, $2); }
-	 | LET VAR { addVariable($2); } '=' expression { $$ = opr(LET, 2, id($2), $5); }
+	 | LET VAR '=' expression { $$ = opr(LET, 2, id($2), $4); }
     /* skipping gosub for now
 	 | GOSUB expression { $$ = t_opr("gosub"); }
 	 | RETURN { $$ = t_opr("return"); }
@@ -154,6 +154,7 @@ nodeType *id(int i) {
     /* copy information */
     p->type = typeId;
     p->id.i = i;
+    addVariable(i);
 
     return p;
 }

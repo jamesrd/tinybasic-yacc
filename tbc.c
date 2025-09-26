@@ -108,6 +108,11 @@ int ex(nodeType *p) {
     case NEQ:
       fprintf(outf, " != ");
       break;
+    case INPUT:
+      fprintf(outf, "\tscanf(\"%%d\", &");
+      ex(p->opr.op[0]);
+      fprintf(outf, ");\n");
+      break;
     default:
       fprintf(outf, "unimplemented operator %d\n", p->opr.oper);
     }
