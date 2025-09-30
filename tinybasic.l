@@ -8,6 +8,7 @@ void yyerror(char *);
 void yywarn(const char *, ...);
 %}
 
+%option yylineno
 %%
 
     /* variables */

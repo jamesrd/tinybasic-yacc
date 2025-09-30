@@ -4,6 +4,7 @@
 #include <stdarg.h>
 #include "tinybasic.h"
 
+extern int yylineno;
 nodeType *opr(int oper, int nops, ...);
 nodeType *id(int i);
 nodeType *con(int value);
@@ -206,5 +207,5 @@ void yywarn(const char *s, ...) {
 }
 
 void yyerror(char *s) {
-    fprintf(stderr, "%s\n", s);
+    fprintf(stderr, "line %d: %s\n", yylineno, s);
 }

@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 extern int yyparse(void);
+int ex(nodeType *p);
 
 int usedSym[26];
 lineList *startLine;
@@ -12,6 +13,56 @@ lineList *tailLine;
 int lineCount;
 
 FILE *outf;
+
+void exInput(nodeType *p) {
+  switch (p->type) {
+  case typeId:
+    fprintf(outf, "\tscanf(\"%%d\", &");
+    ex(p);
+    fprintf(outf, ");\n");
+    break;
+  case typeOpr:
+    if (p->opr.oper == 'v') {
+      for (int i = 0; i < p->opr.nops; i++) {
+        exInput(p->opr.op[i]);
+      }
+    } else {
+      fprintf(stderr, "Don't know how to handle %d in var_lsit\n", p->opr.oper);
+    }
+    break;
+  default:
+    fprintf(stderr, "Cannot handle type %d\n", p->type);
+  }
+}
+
+void exPrint(nodeType *p) {
+  switch (p->type) {
+  case typeId:
+    fprintf(outf, "\tprintf(\"%%d\", ");
+    ex(p);
+    fprintf(outf, ");\n");
+    break;
+  case typeStr:
+    fprintf(outf, "\tprintf(\"%%s\", \"");
+    ex(p);
+    fprintf(outf, "\");\n");
+    break;
+  case typeOpr:
+    if (p->opr.oper == 'f') {
+      for (int i = 0; i < p->opr.nops; i++) {
+        exPrint(p->opr.op[i]);
+      }
+    } else {
+      fprintf(outf, "\tprintf(\"%%d\", ");
+      ex(p);
+      fprintf(outf, ");\n");
+    }
+    break;
+
+  default:
+    fprintf(stderr, "exprint can't handle type %d\n", p->type);
+  }
+}
 
 int ex(nodeType *p) {
   int symId;
@@ -61,21 +112,8 @@ int ex(nodeType *p) {
       fprintf(outf, ";\n");
       break;
     case PRINT:
-      fprintf(outf, "\tprintf(\"");
-      switch (p->opr.op[0]->type) {
-      case typeStr:
-        ex(p->opr.op[0]);
-        fprintf(outf, "\\n\"");
-        break;
-      case typeCon:
-      case typeId:
-        fprintf(outf, "%%d\\n\", ");
-        ex(p->opr.op[0]);
-        break;
-      default:
-        fprintf(outf, "\\n\"");
-      }
-      fprintf(outf, ");\n");
+      exPrint(p->opr.op[0]);
+      fprintf(outf, "\tprintf(\"\\n\");\n");
       break;
     case END:
       fprintf(outf, "\texit(0);\n");
@@ -109,9 +147,7 @@ int ex(nodeType *p) {
       fprintf(outf, " != ");
       break;
     case INPUT:
-      fprintf(outf, "\tscanf(\"%%d\", &");
-      ex(p->opr.op[0]);
-      fprintf(outf, ");\n");
+      exInput(p->opr.op[0]);
       break;
     default:
       fprintf(outf, "unimplemented operator %d\n", p->opr.oper);
