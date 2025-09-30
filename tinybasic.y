@@ -35,6 +35,7 @@ int showWarnings;
 %left '+' '-'
 %left '*' '/'
 %left '<' '>'
+%nonassoc UMINUS
 
 %type <nPtr> factor term expression 
 %type <nPtr> expr_list var_list line 
@@ -103,6 +104,7 @@ expression:
 	  term			    { $$ = $1; }
 	  | term '+' term	    { $$ = opr('+', 2, $1, $3); }
 	  | term '-' term	    { $$ = opr('-', 2, $1, $3); }
+	  | '-' expression %prec UMINUS	{ $$ = opr(UMINUS, 1, $2); }
 	  ;
 
 term:

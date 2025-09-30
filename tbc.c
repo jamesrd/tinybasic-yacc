@@ -106,6 +106,11 @@ int ex(nodeType *p) {
       fprintf(outf, " %c ", p->opr.oper);
       ex(p->opr.op[1]);
       break;
+    case UMINUS:
+      fprintf(outf, "-(");
+      ex(p->opr.op[0]);
+      fprintf(outf, ")");
+      break;
     case GOTO:
       fprintf(outf, "\tgoto _");
       ex(p->opr.op[0]);
