@@ -102,14 +102,15 @@ int ex(nodeType *p) {
     case '-':
     case '*':
     case '/':
+      fprintf(outf, "(");
       ex(p->opr.op[0]);
       fprintf(outf, " %c ", p->opr.oper);
       ex(p->opr.op[1]);
+      fprintf(outf, ")");
       break;
     case UMINUS:
-      fprintf(outf, "-(");
+      fprintf(outf, "-");
       ex(p->opr.op[0]);
-      fprintf(outf, ")");
       break;
     case GOTO:
       fprintf(outf, "\tgoto _");

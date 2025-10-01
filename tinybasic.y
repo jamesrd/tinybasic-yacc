@@ -102,9 +102,9 @@ relop:
 
 expression:
 	  term			    { $$ = $1; }
+	  | '-' expression %prec UMINUS	{ $$ = opr(UMINUS, 1, $2); }
 	  | term '+' term	    { $$ = opr('+', 2, $1, $3); }
 	  | term '-' term	    { $$ = opr('-', 2, $1, $3); }
-	  | '-' expression %prec UMINUS	{ $$ = opr(UMINUS, 1, $2); }
 	  ;
 
 term:

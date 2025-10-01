@@ -18,4 +18,4 @@ lex.yy.c: tinybasic.l
 tinybasic.c: tinybasic.y
 
 clean:
-	-rm {tinybasic,y}.tab.[ch] lex.yy.c tinybasic.c *.o tinybasic tbc
+	-rm {tinybasic,y}.tab.[ch] lex.yy.c tinybasic.c *.o tbc
